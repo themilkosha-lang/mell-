@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>МЕЛЛСТРОЙ ХОККЕЙ | Кастомные PNG | Отталкивание от стен</title>
+    <style>
+        * {
+            user-select: none;
+            box-sizing: border-box;
+        }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: radial-gradient(circle at 20% 30%, #0a2f3a, #04161f);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', 'Comic Neue', 'Comic Sans MS', cursive;
+            padding: 20px;
+        }
+        .main-menu {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #0a2f3a, #04161f);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 3000;
+            overflow-y: auto;
+        }
+        .menu-card {
+            background: linear-gradient(145deg, rgba(45,43,31,0.95), rgba(30,28,18,0.95));
+            backdrop-filter: blur(10px);
+            border-radius: 70px;
+            padding: 25px 35px;
+            text-align: center;
+            border: 2px solid rgba(255,204,102,0.5);
+            box-shadow: 0 30px 50px rgba(0,0,0,0.6);
+            max-width: 650px;
+            width: 90%;
+        }
+        .menu-card h1 {
+            background: linear-gradient(135deg, #ffdb7e, #ffaa55);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            font-size: 1.8rem;
+            margin: 0 0 10px;
+        }
+        .welcome-message {
+            background: rgba(0,0,0,0.5);
+            border-radius: 50px;
+            padding: 8px;
+            margin: 10px 0;
+            color: #ffdb7e;
+            font-size: 0.9rem;
+        }
+        .menu-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin: 20px 0;
+        }
+        .menu-btn {
+            background: linear-gradient(135deg, #f5b642, #e09d32);
+            border: none;
+            font-size: 1rem;
+            font-weight: bold;
+            padding: 12px 20px;
+            border-radius: 60px;
+            color: #2d2b1f;
+            cursor: pointer;
+            font-family: inherit;
+            box-shadow: 0 4px 0 #8b5a2b;
+            transition: 0.07s;
+        }
+        .menu-btn:active { transform: translateY(2px); }
+        .menu-btn.tg-btn { background: linear-gradient(135deg, #2c7a6e, #1e5a5f); color: #ffdb7e; box-shadow: 0 4px 0 #0e3a3f; }
+        .skin-selector, .png-selector {
+            background: rgba(0,0,0,0.5);
+            border-radius: 40px;
+            padding: 12px;
+            margin: 12px 0;
+        }
+        .skin-buttons, .png-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .skin-btn, .png-btn, .team-btn {
+            background: #0f2125;
+            border: 2px solid #ffaa55;
+            border-radius: 40px;
+            padding: 6px 15px;
+            color: #ffdb7e;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.8rem;
+            transition: 0.1s;
+        }
+        .skin-btn:hover, .png-btn:hover, .team-btn:hover { background: #ffaa55; color: #2d2b1f; }
+        .skin-btn.active, .png-btn.active, .team-btn.active { background: #ffaa55; color: #2d2b1f; }
+        .team-select { display: flex; gap: 15px; justify-content: center; margin-bottom: 12px; }
+        .png-input-row {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            justify-content: center;
+            margin: 8px 0;
+            flex-wrap: wrap;
+        }
+        .png-input-row input {
+            background: #0f2125;
+            border: 1px solid #ffaa55;
+            border-radius: 30px;
+            padding: 6px 12px;
+            color: #ffdb7e;
+            width: 200px;
+            font-size: 0.7rem;
+        }
+        .png-input-row label {
+            font-size: 0.7rem;
+            color: #ffdb7e;
+        }
+        .logout-btn {
+            background: rgba(100,60,40,0.8);
+            border: 1px solid #ffaa55;
+            border-radius: 40px;
+            padding: 4px 12px;
+            font-size: 0.7rem;
+            color: #ffdb7e;
+            cursor: pointer;
+            margin-top: 8px;
+            display: inline-block;
+        }
+        .game-layout { display: flex; gap: 20px; flex-wrap: wrap; justify-content: center; }
+        .stats-panel {
+            background: linear-gradient(145deg, rgba(45,43,31,0.9), rgba(30,28,18,0.9));
+            backdrop-filter: blur(8px);
+            border-radius: 40px;
+            padding: 12px 15px;
+            width: 260px;
+            color: #f9e7c2;
+        }
+        .elo-value { font-size: 1.8rem; font-weight: bold; color: #ffd966; text-align: center; }
+        .game-container {
+            background: linear-gradient(145deg, #1e5a5f, #0e3a3f);
+            border-radius: 50px;
+            padding: 15px 20px;
+        }
+        canvas { display: block; border-radius: 30px; box-shadow: 0 20px 35px rgba(0,0,0,0.6); cursor: none; }
+        .info-panel {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 10px 0;
+            background: rgba(0,0,0,0.5);
+            border-radius: 100px;
+            padding: 5px 20px;
+        }
+        .score-box {
+            background: #0f2125;
+            padding: 3px 20px;
+            border-radius: 50px;
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #ffdb7e;
+        }
+        .action-btn {
+            background: linear-gradient(135deg, #9b59b6, #8e44ad);
+            border: none;
+            font-size: 0.9rem;
+            font-weight: bold;
+            padding: 8px 16px;
+            border-radius: 50px;
+            color: white;
+            cursor: pointer;
+            margin-top: 8px;
+            width: 100%;
+        }
+        .control-hint {
+            text-align: center;
+            margin-top: 8px;
+            color: #f9efb0;
+            font-size: 0.65rem;
+            background: rgba(0,0,0,0.5);
+            padding: 4px 10px;
+            border-radius: 40px;
+        }
+        .name-input-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.95);
+            backdrop-filter: blur(12px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 4000;
+        }
+        .name-card {
+            background: linear-gradient(145deg, #fff7e8, #ffefcf);
+            border-radius: 60px;
+            padding: 25px 35px;
+            text-align: center;
+            border: 4px solid #ffcc66;
+        }
+        .name-card input {
+            font-size: 1.2rem;
+            padding: 8px 15px;
+            border-radius: 50px;
+            border: 2px solid #ffaa55;
+            width: 100%;
+        }
+        .name-card button {
+            margin-top: 15px;
+            background: #3c9e3a;
+            border: none;
+            font-size: 1rem;
+            padding: 6px 20px;
+            border-radius: 50px;
+            color: white;
+            cursor: pointer;
+        }
+        .victory-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, rgba(255,217,102,0.9), rgba(31,42,14,0.9));
+            backdrop-filter: blur(12px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+        }
+        .victory-card {
+            background: #fff8ec;
+            border-radius: 60px;
+            padding: 20px 30px;
+            text-align: center;
+            border: 5px solid #ffdd66;
+        }
+        .goal-effect {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: radial-gradient(circle, #ffdd88, #ffaa33);
+            padding: 15px 35px;
+            border-radius: 100px;
+            text-align: center;
+            z-index: 200;
+            animation: goalPop 0.8s forwards;
+            pointer-events: none;
+            border: 3px solid white;
+        }
+        @keyframes goalPop {
+            0% { opacity: 0; transform: translate(-50%, -50%) scale(0.3);}
+            100% { opacity: 0; visibility: hidden;}
+        }
+    </style>
+</head>
+<body>
+<div class="main-menu" id="mainMenu">
+    <div class="menu-card">
+        <h1>🎤 МЕЛЛСТРОЙ ХОККЕЙ 🎤<br><span style="font-size:0.8rem;">КАСТОМНЫЕ PNG | ОТТАЛКИВАНИЕ ОТ СТЕН</span></h1>
+        
+        <div id="welcomeArea" class="welcome-message">👤 Загрузка...</div>
+        
+        <div class="team-select">
+            <button class="team-btn active" data-team="red">🔴 ЗА КРАСНЫХ</button>
+            <button class="team-btn" data-team="blue">🔵 ЗА СИНИХ</button>
+        </div>
+        
+        <div class="skin-selector">
+            <h3>🎨 СКИНЫ (встроенные)</h3>
+            <div class="skin-buttons">
+                <button class="skin-btn active" data-skin="1">😎 СКИН #1</button>
+                <button class="skin-btn" data-skin="2">🔥 СКИН #2</button>
+                <button class="skin-btn" data-skin="3">💎 СКИН #3</button>
+            </div>
+        </div>
+        
+        <div class="png-selector">
+            <h3>🖼️ КАСТОМНЫЕ PNG (вставь ссылки)</h3>
+            <div class="png-input-row">
+                <label>🔴 Красный игрок:</label>
+                <input type="text" id="redPngUrl" placeholder="https://...png" value="">
+            </div>
+            <div class="png-input-row">
+                <label>🔵 Синий игрок:</label>
+                <input type="text" id="bluePngUrl" placeholder="https://...png" value="">
+            </div>
+            <div class="png-input-row">
+                <label>🏒 Шайба:</label>
+                <input type="text" id="puckPngUrl" placeholder="https://...png" value="">
+            </div>
+            <div class="png-input-row">
+                <label>🧊 Поле/лёд:</label>
+                <input type="text" id="fieldPngUrl" placeholder="https://...png" value="">
+            </div>
+            <div class="png-input-row">
+                <label>🥅 Ворота (сетка):</label>
+                <input type="text" id="goalPngUrl" placeholder="https://...png" value="">
+            </div>
+            <div class="png-input-row">
+                <label>🎨 Меню фон:</label>
+                <input type="text" id="menuPngUrl" placeholder="https://...png" value="">
+            </div>
+            <button id="applyPngBtn" class="png-btn" style="margin-top:8px;">✅ ПРИМЕНИТЬ PNG</button>
+        </div>
+        
+        <div class="menu-buttons">
+            <button class="menu-btn" id="playBotBtn">🤖 1 НА 1 С БОТОМ</button>
+            <button class="menu-btn" id="playFriendBtn">👥 1 НА 1 С ДРУГОМ</button>
+            <button class="menu-btn tg-btn" id="tgLinkBtn">📱 ТГК @Donald_Trump_XD</button>
+        </div>
+        
+        <div>
+            <button id="logoutBtn" class="logout-btn">🚪 СМЕНИТЬ АККАУНТ</button>
+        </div>
+        
+        <div class="control-hint">⚡ ГОРЯЧИЕ КЛАВИШИ: [B] Бот | [F] Друг | [M] Меню | [ПРОБЕЛ] Кринж-удар</div>
+    </div>
+</div>
+
+<div class="game-layout" id="gameLayout" style="display: none;">
+    <div class="game-main">
+        <div class="game-container">
+            <div class="info-panel">
+                <div><span id="redPlayerName">🎤 ИГРОК</span> <span>⚔️</span> <span id="bluePlayerName">🤖 СОПЕРНИК</span></div>
+                <div class="score-box"><span id="redScore">0</span> : <span id="blueScore">0</span></div>
+            </div>
+            <canvas id="gameCanvas" width="1400" height="700" style="width:1400px;height:700px"></canvas>
+            <button id="specialShotBtn" class="action-btn">🔥 КРИНЖ УДАР (ПРОБЕЛ) 🔥</button>
+            <button id="backToMenuBtn" class="action-btn" style="background:#a55d35;">🏠 В ГЛАВНОЕ МЕНЮ (M)</button>
+            <div class="control-hint">🖱️ МЫШЬ — двигай кота | 🎮 СТРЕЛКИ/WASD — для друга | ПРОБЕЛ — кринж-удар | 💥 Отталкивание от стен!</div>
+        </div>
+    </div>
+    <div class="stats-panel">
+        <h3>🏆 СТАТИСТИКА</h3>
+        <div class="elo-box"><div>⭐ РЕЙТИНГ</div><div class="elo-value" id="eloValue">1000</div></div>
+        <div class="stats-list">
+            <div><span>🎮 Игр:</span><span id="totalGames">0</span></div>
+            <div><span>🏅 Побед:</span><span id="totalWins">0</span></div>
+            <div><span>📉 Поражений:</span><span id="totalLosses">0</span></div>
+            <div><span>⚽ Голов:</span><span id="totalGoals">0</span></div>
+        </div>
+        <div class="combo-indicator" id="comboIndicator">🎤 Меллстрой готов</div>
+        <button id="resetStatsBtn" style="margin-top:10px; background:#a55d35; border:none; padding:4px; border-radius:30px; color:white; cursor:pointer;">🔄 Сброс статистики</button>
+    </div>
+</div>
+
+<script>
+    (function(){
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const CENTER_LINE = canvas.width / 2;
+        
+        // ========== ПЕРЕМЕННЫЕ ДЛЯ PNG ==========
+        let customImages = {
+            redPlayer: null,
+            bluePlayer: null,
+            puck: null,
+            field: null,
+            goal: null,
+            menuBg: null
+        };
+        
+        let customUrls = {
+            redPlayer: localStorage.getItem('custom_red_png') || '',
+            bluePlayer: localStorage.getItem('custom_blue_png') || '',
+            puck: localStorage.getItem('custom_puck_png') || '',
+            field: localStorage.getItem('custom_field_png') || '',
+            goal: localStorage.getItem('custom_goal_png') || '',
+            menuBg: localStorage.getItem('custom_menu_png') || ''
+        };
+        
+        function loadCustomImages() {
+            const urls = customUrls;
+            if(urls.redPlayer) { customImages.redPlayer = new Image(); customImages.redPlayer.src = urls.redPlayer; }
+            if(urls.bluePlayer) { customImages.bluePlayer = new Image(); customImages.bluePlayer.src = urls.bluePlayer; }
+            if(urls.puck) { customImages.puck = new Image(); customImages.puck.src = urls.puck; }
+            if(urls.field) { customImages.field = new Image(); customImages.field.src = urls.field; }
+            if(urls.goal) { customImages.goal = new Image(); customImages.goal.src = urls.goal; }
+            if(urls.menuBg) { 
+                customImages.menuBg = new Image(); 
+                customImages.menuBg.src = urls.menuBg;
+                customImages.menuBg.onload = () => { if(document.getElementById('mainMenu').style.display !== 'none') document.querySelector('.menu-card').style.backgroundImage = `url(${urls.menuBg})`; };
+            }
+        }
+        
+        function applyPngUrls() {
+            customUrls.redPlayer = document.getElementById('redPngUrl').value;
+            customUrls.bluePlayer = document.getElementById('bluePngUrl').value;
+            customUrls.puck = document.getElementById('puckPngUrl').value;
+            customUrls.field = document.getElementById('fieldPngUrl').value;
+            customUrls.goal = document.getElementById('goalPngUrl').value;
+            customUrls.menuBg = document.getElementById('menuPngUrl').value;
+            
+            for(let key in customUrls) localStorage.setItem(`custom_${key}_png`, customUrls[key]);
+            loadCustomImages();
+            alert('PNG применены! Перезапустите игру для полного обновления или начните новый матч.');
+            if(customImages.menuBg && customImages.menuBg.complete) {
+                document.querySelector('.menu-card').style.backgroundImage = `url(${customUrls.menuBg})`;
+                document.querySelector('.menu-card').style.backgroundSize = 'cover';
+            }
+        }
+        
+        // ========== СОЗДАНИЕ СКИНОВ (если нет PNG) ==========
+        function createDefaultSkin(team, skinId) {
+            const imgCanvas = document.createElement('canvas');
+            imgCanvas.width = 90;
+            imgCanvas.height = 90;
+            const c = imgCanvas.getContext('2d');
+            const grad = c.createRadialGradient(45, 45, 10, 45, 45, 40);
+            if(team === 'red') {
+                if(skinId === 1) { grad.addColorStop(0, '#ff8c6b'); grad.addColorStop(1, '#cc4444'); }
+                else if(skinId === 2) { grad.addColorStop(0, '#ffcc66'); grad.addColorStop(1, '#e09d32'); }
+                else { grad.addColorStop(0, '#c96bdd'); grad.addColorStop(1, '#8e44ad'); }
+            } else {
+                if(skinId === 1) { grad.addColorStop(0, '#5a8a9a'); grad.addColorStop(1, '#2c5a6a'); }
+                else if(skinId === 2) { grad.addColorStop(0, '#ffcc66'); grad.addColorStop(1, '#e09d32'); }
+                else { grad.addColorStop(0, '#c96bdd'); grad.addColorStop(1, '#8e44ad'); }
+            }
+            c.fillStyle = grad;
+            c.beginPath(); c.arc(45, 45, 42, 0, Math.PI*2); c.fill();
+            c.strokeStyle = 'white';
+            c.lineWidth = 3;
+            c.beginPath(); c.arc(45, 45, 42, 0, Math.PI*2); c.stroke();
+            c.fillStyle = 'white';
+            c.font = 'bold 52px "Segoe UI Emoji"';
+            c.fillText(team === 'red' ? '🎤' : '🤖', 22, 68);
+            return imgCanvas.toDataURL();
+        }
+        
+        // ========== СИСТЕМА АККАУНТОВ ==========
+        let currentPlayer = null;
+        let allAccounts = {};
+        
+        function loadAllAccounts() {
+            const saved = localStorage.getItem('mell_hockey_accounts');
+            if(saved) { try { allAccounts = JSON.parse(saved); } catch(e) { allAccounts = {}; } }
+            else { allAccounts = {}; }
+        }
+        function saveAllAccounts() { localStorage.setItem('mell_hockey_accounts', JSON.stringify(allAccounts)); }
+        function getLastPlayer() { return localStorage.getItem('mell_hockey_last_player'); }
+        function setLastPlayer(name) { localStorage.setItem('mell_hockey_last_player', name); }
+        
+        function loadPlayerProfile(name) {
+            if(allAccounts[name]) { currentPlayer = { ...allAccounts[name] }; }
+            else {
+                currentPlayer = { name: name, elo: 1000, games: 0, wins: 0, losses: 0, goals: 0, conceded: 0, bestCombo: 0 };
+                allAccounts[name] = currentPlayer;
+                saveAllAccounts();
+            }
+            setLastPlayer(name);
+            updateWelcomeMessage();
+            updateStatsUI();
+            return currentPlayer;
+        }
+        
+        function saveCurrentPlayer() {
+            if(currentPlayer) { allAccounts[currentPlayer.name] = { ...currentPlayer }; saveAllAccounts(); }
+        }
+        
+        function updateWelcomeMessage() {
+            const welcomeDiv = document.getElementById('welcomeArea');
+            if(currentPlayer) welcomeDiv.innerHTML = `👤 <strong>${currentPlayer.name}</strong> | ⭐ Рейтинг: ${currentPlayer.elo}<br>🎮 Игр: ${currentPlayer.games} | 🏆 Побед: ${currentPlayer.wins}`;
+            else welcomeDiv.innerHTML = `👤 Войдите в аккаунт`;
+        }
+        
+        function updateStatsUI() {
+            if(!currentPlayer) return;
+            document.getElementById('eloValue').innerText = currentPlayer.elo;
+            document.getElementById('totalGames').innerText = currentPlayer.games;
+            document.getElementById('totalWins').innerText = currentPlayer.wins;
+            document.getElementById('totalLosses').innerText = currentPlayer.losses;
+            document.getElementById('totalGoals').innerText = currentPlayer.goals;
+        }
+        
+        function addGameResult(isWin, goalsScored, goalsConceded, combo) {
+            if(!currentPlayer) return;
+            currentPlayer.games++;
+            if(isWin) { currentPlayer.wins++; currentPlayer.elo += 50; }
+            else { currentPlayer.losses++; currentPlayer.elo = Math.max(0, currentPlayer.elo - 50); }
+            currentPlayer.goals += goalsScored;
+            currentPlayer.conceded += goalsConceded;
+            saveCurrentPlayer();
+            updateStatsUI();
+            updateWelcomeMessage();
+        }
+        
+        function resetMyStats() {
+            if(!currentPlayer) return;
+            if(confirm(`Сбросить статистику для ${currentPlayer.name}?`)) {
+                currentPlayer.elo = 1000; currentPlayer.games = 0; currentPlayer.wins = 0;
+                currentPlayer.losses = 0; currentPlayer.goals = 0; currentPlayer.conceded = 0;
+                saveCurrentPlayer();
+                updateStatsUI();
+                updateWelcomeMessage();
+            }
+        }
+        
+        function logout() { localStorage.removeItem('mell_hockey_last_player'); location.reload(); }
+        
+        function showLoginScreen() {
+            return new Promise((resolve) => {
+                const overlay = document.createElement('div');
+                overlay.className = 'name-input-overlay';
+                overlay.innerHTML = `<div class="name-card"><h2>🎤 МЕЛЛСТРОЙ ХОККЕЙ</h2>
+                    <p>Введи свой никнейм:</p>
+                    <input id="nameInput" placeholder="Твой никнейм" value="${getLastPlayer() || ''}">
+                    <button id="startBtn">ВОЙТИ</button></div>`;
+                document.body.appendChild(overlay);
+                const input = overlay.querySelector('#nameInput');
+                const btn = overlay.querySelector('#startBtn');
+                btn.onclick = () => {
+                    let name = input.value.trim();
+                    if(name === "") name = "Гость_" + Math.floor(Math.random() * 1000);
+                    loadPlayerProfile(name);
+                    overlay.remove();
+                    resolve();
+                };
+                input.focus();
+            });
+        }
+        
+        // ========== ИГРОВАЯ ЛОГИКА С ОТТАЛКИВАНИЕМ ОТ СТЕН ==========
+        let gameMode = 'bot';
+        let playerTeam = 'red';
+        let playerSkin = 1;
+        let redScore = 0, blueScore = 0;
+        let gameActive = true;
+        let winnerDeclared = false;
+        let goalCooldown = 0;
+        const GOAL_COOLDOWN_FRAMES = 30;
+        let currentCombo = 0;
+        
+        let redPlayer = { x: canvas.width - 120, y: canvas.height/2, radius: 40, vx: 0, vy: 0, img: null };
+        let bluePlayer = { x: 120, y: canvas.height/2, radius: 40, vx: 0, vy: 0, img: null };
+        
+        let puck = {
+            x: canvas.width/2, y: canvas.height/2, radius: 26,
+            vx: (Math.random() > 0.5 ? 3.5 : -3.5),
+            vy: (Math.random() > 0.5 ? 2.8 : -2.8),
+            glow: 0, img: null
+        };
+        
+        const MAX_SPEED = 9.0;
+        const MIN_SPEED = 3.0;
+        const PLAYER_SPEED_DAMP = 0.92;
+        
+        let keys = { ArrowUp: false, ArrowDown: false, ArrowLeft: false, ArrowRight: false, KeyW: false, KeyS: false, KeyA: false, KeyD: false };
+        let specialCooldown = 0;
+        
+        function playMellstroyGoalSound() {
+            try {
+                const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain); gain.connect(audioCtx.destination);
+                osc.frequency.value = 440; gain.gain.value = 0.3;
+                osc.start(); gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.5);
+                osc.stop(audioCtx.currentTime + 0.5);
+            } catch(e) {}
+        }
+        
+        function playSpecialSound() {
+            try {
+                const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain); gain.connect(audioCtx.destination);
+                osc.frequency.value = 880; gain.gain.value = 0.4;
+                osc.start(); gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.25);
+                osc.stop(audioCtx.currentTime + 0.25);
+            } catch(e) {}
+        }
+        
+        function getPlayerImage(team, skinId) {
+            if(team === 'red' && customImages.redPlayer && customImages.redPlayer.complete) return customImages.redPlayer;
+            if(team === 'blue' && customImages.bluePlayer && customImages.bluePlayer.complete) return customImages.bluePlayer;
+            const img = new Image();
+            img.src = createDefaultSkin(team, skinId);
+            return img;
+        }
+        
+        function initCharacters() {
+            const redSkin = playerTeam === 'red' ? playerSkin : 1;
+            const blueSkin = playerTeam === 'blue' ? playerSkin : 1;
+            redPlayer.img = getPlayerImage('red', redSkin);
+            bluePlayer.img = getPlayerImage('blue', blueSkin);
+            if(customImages.puck && customImages.puck.complete) puck.img = customImages.puck;
+            document.getElementById('redPlayerName').innerHTML = `🎤 ${playerTeam === 'red' ? (currentPlayer?.name || 'ИГРОК') : 'СОПЕРНИК'}`;
+            document.getElementById('bluePlayerName').innerHTML = `${playerTeam === 'blue' ? (currentPlayer?.name || 'ИГРОК') : (gameMode === 'pvp' ? 'ДРУГ' : 'БОТ')}`;
+        }
+        
+        // ОТТАЛКИВАНИЕ ИГРОКОВ ОТ СТЕН
+        function enforcePlayerBoundaries(player) {
+            const leftBound = player.radius + 8;
+            const rightBound = canvas.width - player.radius - 8;
+            const topBound = player.radius + 15;
+            const bottomBound = canvas.height - player.radius - 15;
+            
+            if(player.x < leftBound) { player.x = leftBound; player.vx = -player.vx * 0.5; }
+            if(player.x > rightBound) { player.x = rightBound; player.vx = -player.vx * 0.5; }
+            if(player.y < topBound) { player.y = topBound; player.vy = -player.vy * 0.5; }
+            if(player.y > bottomBound) { player.y = bottomBound; player.vy = -player.vy * 0.5; }
+            
+            player.vx *= PLAYER_SPEED_DAMP;
+            player.vy *= PLAYER_SPEED_DAMP;
+        }
+        
+        function enforceGameBoundaries() {
+            if(playerTeam === 'red') {
+                const minRedX = CENTER_LINE + redPlayer.radius;
+                redPlayer.x = Math.min(Math.max(redPlayer.x, minRedX), canvas.width - redPlayer.radius - 8);
+                redPlayer.y = Math.min(Math.max(redPlayer.y, redPlayer.radius + 15), canvas.height - redPlayer.radius - 15);
+                const maxBlueX = CENTER_LINE - bluePlayer.radius;
+                bluePlayer.x = Math.min(Math.max(bluePlayer.x, bluePlayer.radius + 8), maxBlueX);
+                bluePlayer.y = Math.min(Math.max(bluePlayer.y, bluePlayer.radius + 15), canvas.height - bluePlayer.radius - 15);
+                enforcePlayerBoundaries(redPlayer);
+                enforcePlayerBoundaries(bluePlayer);
+            } else {
+                const minBlueX = CENTER_LINE + bluePlayer.radius;
+                bluePlayer.x = Math.min(Math.max(bluePlayer.x, minBlueX), canvas.width - bluePlayer.radius - 8);
+                bluePlayer.y = Math.min(Math.max(bluePlayer.y, bluePlayer.radius + 15), canvas.height - bluePlayer.radius - 15);
+                const maxRedX = CENTER_LINE - redPlayer.radius;
+                redPlayer.x = Math.min(Math.max(redPlayer.x, redPlayer.radius + 8), maxRedX);
+                redPlayer.y = Math.min(Math.max(redPlayer.y, redPlayer.radius + 15), canvas.height - redPlayer.radius - 15);
+                enforcePlayerBoundaries(redPlayer);
+                enforcePlayerBoundaries(bluePlayer);
+            }
+        }
+        
+        function performSpecialShot() {
+            if(specialCooldown > 0 || !gameActive) return;
+            specialCooldown = 45;
+            playSpecialSound();
+            const player = playerTeam === 'red' ? redPlayer : bluePlayer;
+            const dx = puck.x - player.x, dy = puck.y - player.y;
+            const dist = Math.hypot(dx, dy);
+            if(dist < 110) {
+                const angle = Math.atan2(dy, dx);
+                puck.vx = Math.cos(angle) * 15;
+                puck.vy = Math.sin(angle) * 15;
+            } else {
+                puck.vx = (playerTeam === 'red' ? 11 : -11);
+                puck.vy = (Math.random() - 0.5) * 4;
+            }
+            puck.glow = 15;
+        }
+        
+        function updatePhysics() {
+            if (!gameActive) return;
+            if (goalCooldown > 0) { goalCooldown--; return; }
+            if(specialCooldown > 0) specialCooldown--;
+            if(puck.glow > 0) puck.glow--;
+            
+            puck.x += puck.vx;
+            puck.y += puck.vy;
+            
+            const leftWall = 20, rightWall = canvas.width - 20, topWall = 25, bottomWall = canvas.height - 25;
+            if (puck.x - puck.radius <= leftWall) { puck.x = leftWall + puck.radius; puck.vx = -puck.vx * 0.96; }
+            if (puck.x + puck.radius >= rightWall) { puck.x = rightWall - puck.radius; puck.vx = -puck.vx * 0.96; }
+            if (puck.y - puck.radius <= topWall) { puck.y = topWall + puck.radius; puck.vy = -puck.vy * 0.96; }
+            if (puck.y + puck.radius >= bottomWall) { puck.y = bottomWall - puck.radius; puck.vy = -puck.vy * 0.96; }
+            
+            const goalY = canvas.height/2 - 85;
+            const goalH = 170;
+            if (puck.x - puck.radius <= 32 && puck.y > goalY && puck.y < goalY + goalH) { score('red'); return; }
+            if (puck.x + puck.radius >= canvas.width - 32 && puck.y > goalY && puck.y < goalY + goalH) { score('blue'); return; }
+            
+            collideWithPlayer(redPlayer);
+            collideWithPlayer(bluePlayer);
+            
+            let spd = Math.hypot(puck.vx, puck.vy);
+            if (spd > MAX_SPEED) { puck.vx = (puck.vx / spd) * MAX_SPEED; puck.vy = (puck.vy / spd) * MAX_SPEED; }
+            if (spd < MIN_SPEED && spd > 0.1) { puck.vx = (puck.vx / spd) * MIN_SPEED; puck.vy = (puck.vy / spd) * MIN_SPEED; }
+        }
+        
+        function collideWithPlayer(player) {
+            const dx = puck.x - player.x, dy = puck.y - player.y;
+            const dist = Math.hypot(dx, dy);
+            const minDist = puck.radius + player.radius;
+            if (dist < minDist) {
+                const angle = Math.atan2(dy, dx);
+                const speed = Math.hypot(puck.vx, puck.vy);
+                puck.vx = Math.cos(angle) * Math.max(speed, 4.5) * 1.15;
+                puck.vy = Math.sin(angle) * Math.max(speed, 4.5) * 1.15;
+                const overlap = minDist - dist;
+                puck.x += (dx / dist) * overlap;
+                puck.y += (dy / dist) * overlap;
+                puck.glow = 8;
+                
+                // Отталкивание игрока от шайбы
+                player.vx -= dx / dist * 2.5;
+                player.vy -= dy / dist * 2.5;
+            }
+        }
+        
+        function score(team) {
+            if (goalCooldown > 0 || !gameActive) return;
+            if ((team === 'red' && playerTeam === 'red') || (team === 'blue' && playerTeam === 'blue')) playMellstroyGoalSound();
+            if (team === 'red') { redScore++; document.getElementById('redScore').innerText = redScore; currentCombo++; }
+            else { blueScore++; document.getElementById('blueScore').innerText = blueScore; currentCombo = 0; }
+            showGoalEffect();
+            updateComboUI();
+            const isPlayerWin = (team === 'red' && playerTeam === 'red') || (team === 'blue' && playerTeam === 'blue');
+            if (redScore >= 5 || blueScore >= 5) {
+                gameActive = false; winnerDeclared = true;
+                if(currentPlayer) addGameResult(isPlayerWin, (playerTeam === 'red' ? redScore : blueScore), (playerTeam === 'red' ? blueScore : redScore), currentCombo);
+                showVictoryMenu(isPlayerWin);
+                return;
+            }
+            resetPuck();
+            goalCooldown = GOAL_COOLDOWN_FRAMES;
+        }
+        
+        function updateComboUI() {
+            const indicator = document.getElementById('comboIndicator');
+            if(currentCombo >= 2) indicator.innerHTML = `🔥 КРИНЖ КОМБО: ${currentCombo}! 🔥`;
+            else indicator.innerHTML = `🎤 "ЭТО КРИНЖ, БРАТ!" 🎤`;
+        }
+        
+        function resetPuck() {
+            puck.x = canvas.width/2;
+            puck.y = canvas.height/2;
+            let angle = Math.random() * Math.PI * 2;
+            puck.vx = Math.cos(angle) * 3.8;
+            puck.vy = Math.sin(angle) * 3.5;
+        }
+        
+        function showGoalEffect() {
+            const div = document.createElement('div');
+            div.className = 'goal-effect';
+            div.innerHTML = `<div style="font-size:1.5rem;">🎤🔥</div><div>ГОЛ!</div>`;
+            document.body.appendChild(div);
+            setTimeout(() => div.remove(), 700);
+        }
+        
+        function showVictoryMenu(isWin) {
+            const overlay = document.createElement('div');
+            overlay.className = 'victory-overlay';
+            overlay.innerHTML = `<div class="victory-card"><div style="font-size:2.5rem;">🏆🎤🏒</div>
+                <h2>${isWin ? 'ПОБЕДА!' : 'ПОРАЖЕНИЕ...'}</h2>
+                <p>Счёт: ${redScore} : ${blueScore}</p>
+                <button id="rematchBtn">⚡ РЕВАНШ</button><button id="menuBtn">🏠 МЕНЮ</button></div>`;
+            document.body.appendChild(overlay);
+            document.getElementById('rematchBtn').onclick = () => { resetGame(); overlay.remove(); };
+            document.getElementById('menuBtn').onclick = () => location.reload();
+        }
+        
+        function resetGame() {
+            redScore = 0; blueScore = 0; gameActive = true; winnerDeclared = false; goalCooldown = 0; currentCombo = 0;
+            document.getElementById('redScore').innerText = "0"; document.getElementById('blueScore').innerText = "0";
+            redPlayer.x = canvas.width - 120; redPlayer.y = canvas.height/2;
+            bluePlayer.x = 120; bluePlayer.y = canvas.height/2;
+            redPlayer.vx = 0; redPlayer.vy = 0; bluePlayer.vx = 0; bluePlayer.vy = 0;
+            enforceGameBoundaries();
+            resetPuck();
+        }
+        
+        function updateBluePlayer() {
+            if(gameMode === 'pvp') {
+                let step = 6.5;
+                let nx = bluePlayer.x, ny = bluePlayer.y;
+                if(keys.ArrowLeft || keys.KeyA) nx -= step;
+                if(keys.ArrowRight || keys.KeyD) nx += step;
+                if(keys.ArrowUp || keys.KeyW) ny -= step;
+                if(keys.ArrowDown || keys.KeyS) ny += step;
+                if(playerTeam === 'red') bluePlayer.x = Math.min(Math.max(nx, bluePlayer.radius + 8), CENTER_LINE - bluePlayer.radius);
+                else bluePlayer.x = Math.min(Math.max(nx, CENTER_LINE + bluePlayer.radius), canvas.width - bluePlayer.radius - 8);
+                bluePlayer.y = Math.min(Math.max(ny, bluePlayer.radius + 15), canvas.height - bluePlayer.radius - 15);
+            } else {
+                let targetX = puck.x + puck.vx * 0.28;
+                let targetY = puck.y + puck.vy * 0.22;
+                if(Math.random() < 0.12) targetX += (Math.random() - 0.5) * 130;
+                let minX, maxX;
+                if(playerTeam === 'red') { minX = bluePlayer.radius + 8; maxX = CENTER_LINE - bluePlayer.radius; }
+                else { minX = CENTER_LINE + bluePlayer.radius; maxX = canvas.width - bluePlayer.radius - 8; }
+                targetX = Math.min(Math.max(targetX, minX), maxX);
+                targetY = Math.min(Math.max(targetY, bluePlayer.radius + 15), canvas.height - bluePlayer.radius - 15);
+                let dx = targetX - bluePlayer.x, dy = targetY - bluePlayer.y;
+                let dist = Math.hypot(dx, dy);
+                if(dist > 0.5) {
+                    let move = Math.min(3.0, dist * 0.075);
+                    bluePlayer.x += (dx / dist) * move;
+                    bluePlayer.y += (dy / dist) * move;
+                }
+                bluePlayer.x = Math.min(Math.max(bluePlayer.x, minX), maxX);
+                bluePlayer.y = Math.min(Math.max(bluePlayer.y, bluePlayer.radius + 15), canvas.height - bluePlayer.radius - 15);
+            }
+        }
+        
+        function handleMouseMove(e) {
+            if (!gameActive) return;
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / rect.width, scaleY = canvas.height / rect.height;
+            let x = (e.clientX - rect.left) * scaleX, y = (e.clientY - rect.top) * scaleY;
+            if(playerTeam === 'red') {
+                const targetX = Math.min(Math.max(x, CENTER_LINE + redPlayer.radius), canvas.width - redPlayer.radius - 8);
+                const targetY = Math.min(Math.max(y, redPlayer.radius + 15), canvas.height - redPlayer.radius - 15);
+                redPlayer.vx = (targetX - redPlayer.x) * 0.3;
+                redPlayer.vy = (targetY - redPlayer.y) * 0.3;
+                redPlayer.x = targetX;
+                redPlayer.y = targetY;
+            } else {
+                const targetX = Math.min(Math.max(x, redPlayer.radius + 8), CENTER_LINE - redPlayer.radius);
+                const targetY = Math.min(Math.max(y, redPlayer.radius + 15), canvas.height - redPlayer.radius - 15);
+                redPlayer.vx = (targetX - redPlayer.x) * 0.3;
+                redPlayer.vy = (targetY - redPlayer.y) * 0.3;
+                redPlayer.x = targetX;
+                redPlayer.y = targetY;
+            }
+        }
+        
+        // Отрисовка
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Поле (кастомное или стандартное)
+            if(customImages.field && customImages.field.complete) {
+                ctx.drawImage(customImages.field, 0, 0, canvas.width, canvas.height);
+            } else {
+                ctx.fillStyle = '#c0e8ff';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.strokeStyle = '#3a8cae';
+                ctx.lineWidth = 6;
+                ctx.beginPath(); ctx.moveTo(CENTER_LINE, 0); ctx.lineTo(CENTER_LINE, canvas.height); ctx.stroke();
+                ctx.beginPath(); ctx.arc(canvas.width/2, canvas.height/2, 85, 0, Math.PI*2); ctx.stroke();
+            }
+            
+            // Ворота
+            const goalY = canvas.height/2 - 85, goalH = 170;
+            if(customImages.goal && customImages.goal.complete) {
+                ctx.drawImage(customImages.goal, 0, goalY, 38, goalH, 0, goalY, 38, goalH);
+                ctx.drawImage(customImages.goal, 0, goalY, 38, goalH, canvas.width-38, goalY, 38, goalH);
+            } else {
+                ctx.fillStyle = '#8b5a2b';
+                ctx.fillRect(0, goalY, 38, goalH);
+                ctx.fillRect(canvas.width-38, goalY, 38, goalH);
+            }
+            
+            // Борта
+            ctx.fillStyle = '#4a2e1e';
+            ctx.fillRect(0, 0, canvas.width, 18);
+            ctx.fillRect(0, canvas.height-18, canvas.width, 18);
+            
+            // Игроки
+            function drawPlayer(player, isRed) {
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(player.x, player.y, player.radius, 0, Math.PI*2);
+                ctx.clip();
+                if(player.img && player.img.complete) {
+                    ctx.drawImage(player.img, player.x - player.radius, player.y - player.radius, player.radius*2, player.radius*2);
+                } else {
+                    ctx.fillStyle = isRed ? '#ff6b6b' : '#3399cc';
+                    ctx.fillRect(player.x - player.radius, player.y - player.radius, player.radius*2, player.radius*2);
+                }
+                ctx.restore();
+                ctx.beginPath();
+                ctx.arc(player.x, player.y, player.radius, 0, Math.PI*2);
+                ctx.strokeStyle = '#fffbc2';
+                ctx.lineWidth = 3;
+                ctx.stroke();
+            }
+            drawPlayer(redPlayer, true);
+            drawPlayer(bluePlayer, false);
+            
+            // Шайба
+            if(puck.img && puck.img.complete) {
+                ctx.drawImage(puck.img, puck.x - puck.radius, puck.y - puck.radius, puck.radius*2, puck.radius*2);
+            } else {
+                ctx.beginPath();
+                ctx.arc(puck.x, puck.y, puck.radius, 0, Math.PI*2);
+                ctx.fillStyle = '#1a1a1a';
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(puck.x-4, puck.y-4, 7, 0, Math.PI*2);
+                ctx.fillStyle = '#5a5a5a';
+                ctx.fill();
+            }
+            
+            ctx.font = "bold 14px 'Segoe UI'";
+            ctx.fillStyle = '#fff3cf';
+            ctx.fillText(playerTeam === 'red' ? (currentPlayer?.name || 'ИГРОК') : "СОПЕРНИК", redPlayer.x-35, redPlayer.y-45);
+            ctx.fillStyle = '#c0ffff';
+            ctx.fillText(playerTeam === 'blue' ? (currentPlayer?.name || 'ИГРОК') : (gameMode === 'pvp' ? 'ДРУГ' : 'БОТ'), bluePlayer.x-30, bluePlayer.y-45);
+        }
+        
+        function startGame(selectedMode, team, skin) {
+            gameMode = selectedMode; playerTeam = team; playerSkin = skin;
+            initCharacters(); enforceGameBoundaries(); resetPuck();
+            document.getElementById('mainMenu').style.display = 'none';
+            document.getElementById('gameLayout').style.display = 'flex';
+            canvas.addEventListener('mousemove', handleMouseMove);
+            function animate() {
+                if(gameActive && !winnerDeclared) { updateBluePlayer(); updatePhysics(); enforceGameBoundaries(); }
+                draw(); requestAnimationFrame(animate);
+            }
+            animate();
+        }
+        
+        async function init() {
+            loadAllAccounts();
+            const lastPlayer = getLastPlayer();
+            if(lastPlayer && allAccounts[lastPlayer]) {
+                currentPlayer = { ...allAccounts[lastPlayer] };
+                updateWelcomeMessage();
+                updateStatsUI();
+            } else {
+                await showLoginScreen();
+            }
+            
+            // Заполняем поля ввода сохранёнными URL
+            document.getElementById('redPngUrl').value = customUrls.redPlayer;
+            document.getElementById('bluePngUrl').value = customUrls.bluePlayer;
+            document.getElementById('puckPngUrl').value = customUrls.puck;
+            document.getElementById('fieldPngUrl').value = customUrls.field;
+            document.getElementById('goalPngUrl').value = customUrls.goal;
+            document.getElementById('menuPngUrl').value = customUrls.menuBg;
+            loadCustomImages();
+            
+            let selectedTeam = 'red', selectedSkin = 1;
+            document.querySelectorAll('.team-btn').forEach(btn => { btn.onclick = () => {
+                document.querySelectorAll('.team-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active'); selectedTeam = btn.dataset.team;
+            }; });
+            document.querySelectorAll('.skin-btn').forEach(btn => { btn.onclick = () => {
+                document.querySelectorAll('.skin-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active'); selectedSkin = parseInt(btn.dataset.skin);
+            }; });
+            document.getElementById('playBotBtn').onclick = () => startGame('bot', selectedTeam, selectedSkin);
+            document.getElementById('playFriendBtn').onclick = () => startGame('pvp', selectedTeam, selectedSkin);
+            document.getElementById('tgLinkBtn').onclick = () => window.open('https://t.me/Donald_Trump_XD', '_blank');
+            document.getElementById('specialShotBtn').onclick = () => performSpecialShot();
+            document.getElementById('backToMenuBtn').onclick = () => location.reload();
+            document.getElementById('resetStatsBtn').onclick = () => resetMyStats();
+            document.getElementById('logoutBtn').onclick = () => logout();
+            document.getElementById('applyPngBtn').onclick = () => applyPngUrls();
+            
+            window.addEventListener('keydown', (e) => {
+                if(e.code === 'Space') { e.preventDefault(); if(document.getElementById('gameLayout').style.display === 'flex') performSpecialShot(); }
+                if(e.code === 'KeyB') { e.preventDefault(); if(document.getElementById('mainMenu').style.display !== 'none') startGame('bot', selectedTeam, selectedSkin); }
+                if(e.code === 'KeyF') { e.preventDefault(); if(document.getElementById('mainMenu').style.display !== 'none') startGame('pvp', selectedTeam, selectedSkin); }
+                if(e.code === 'KeyM') { e.preventDefault(); location.reload(); }
+                if(keys.hasOwnProperty(e.code)) keys[e.code] = true;
+            });
+            window.addEventListener('keyup', (e) => { if(keys.hasOwnProperty(e.code)) keys[e.code] = false; });
+        }
+        init();
+    })();
+</script>
+</body>
+</html>
